@@ -195,6 +195,8 @@ function renderPaginacion(productos, totalPaginas) {
         const btn = document.createElement("button");
         btn.className = `btn btn-sm me-1 ${i === paginaActual ? "btn-primary" : "btn-outline-secondary"}`;
         btn.textContent = i;
+        btn.setAttribute("aria-label", `Página ${i}`);
+        if (i === paginaActual) btn.setAttribute("aria-current", "page");
         btn.onclick = () => {
             paginaActual = i;
             mostrarProductos(productos);
@@ -403,6 +405,16 @@ function ordenarPor(campo) {
     }
 
     paginaActual = 1;
+
+    // Indica a los lectores de pantalla por qué columna está ordenada la tabla
+    document.querySelectorAll("th[data-campo]").forEach(th => {
+        if (th.dataset.campo === campoOrden) {
+            th.setAttribute("aria-sort", ordenAscendente ? "ascending" : "descending");
+        } else {
+            th.removeAttribute("aria-sort");
+        }
+    });
+
     aplicarVista();
 }
 
@@ -516,4 +528,3 @@ function filtrarCategoria(categoria, btn) {
     paginaActual = 1;
     aplicarVista();
 }
-
