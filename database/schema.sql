@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     email      VARCHAR(150) NOT NULL UNIQUE,
     password   VARCHAR(255) NOT NULL,
     rol        ENUM('admin', 'empleado') NOT NULL DEFAULT 'empleado',
+    debe_cambiar_password TINYINT(1) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

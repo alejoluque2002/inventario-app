@@ -64,6 +64,7 @@ if ($credencialesValidas) {
     $_SESSION['usuario_id']     = $usuario['id'];
     $_SESSION['usuario_nombre'] = $usuario['nombre'];
     $_SESSION['usuario_rol']    = $usuario['rol'];
+    $_SESSION['debe_cambiar_password'] = !empty($usuario['debe_cambiar_password']);
     $_SESSION['inicio_sesion']    = time();
     $_SESSION['ultima_actividad'] = time();
 
@@ -71,7 +72,10 @@ if ($credencialesValidas) {
 
     loginLimpiarIntentos($claveIntentos);
 
-    echo json_encode(['success' => true]);
+    echo json_encode([
+        'success' => true,
+        'debe_cambiar_password' => !empty($usuario['debe_cambiar_password'])
+    ]);
 
 } else {
 

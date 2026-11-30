@@ -11,7 +11,8 @@ if (isset($_SESSION['usuario_id'])) {
     $usuario = [
         "id"     => $_SESSION['usuario_id'],
         "nombre" => $_SESSION['usuario_nombre'],
-        "rol"    => $_SESSION['usuario_rol']
+        "rol"    => $_SESSION['usuario_rol'],
+        "debe_cambiar_password" => !empty($_SESSION['debe_cambiar_password'])
     ];
 
     session_write_close();

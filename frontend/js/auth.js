@@ -25,6 +25,12 @@ async function verificarSesion() {
         return;
     }
 
+    // Contraseña temporal: hay que cambiarla antes de usar la aplicación
+    if (data.usuario.debe_cambiar_password) {
+        window.location.href = "cambiar-password.html";
+        return;
+    }
+
     document.getElementById("usuarioNombre").textContent =
         `Hola, ${data.usuario.nombre}`;
 

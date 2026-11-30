@@ -33,7 +33,11 @@ formulario.addEventListener("submit", async (e) => {
         const resultado = await response.json();
 
         if (resultado.success) {
-            window.location.replace(`${BASE_URL}/frontend/index.html`);
+            const destino = resultado.debe_cambiar_password
+                ? "cambiar-password.html"
+                : "index.html";
+
+            window.location.replace(`${BASE_URL}/frontend/${destino}`);
             return;
         }
 
