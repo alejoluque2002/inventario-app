@@ -47,6 +47,7 @@
     --focus: #14213d;
     --warn-text: #7a5600;
     --input-bg: #ffffff;
+    --control-border: #74829b;
 
     --b-success: #17694a;
     --b-danger: #b02a2a;
@@ -87,6 +88,7 @@
     --focus: #ffc800;
     --warn-text: #ffc800;
     --input-bg: #101c34;
+    --control-border: #7388ab;
 
     --b-success: #5fd0a0;
     --b-danger: #ff8a8a;
@@ -460,7 +462,7 @@ a { text-underline-offset: 2px; }
 .form-select {
     min-height: 40px;
     background-color: var(--input-bg);
-    border-color: var(--line-strong);
+    border-color: var(--control-border);
     color: var(--text);
     border-radius: var(--radius);
 }
@@ -479,6 +481,39 @@ textarea.form-control { min-height: 80px; }
 
 .form-label { font-weight: 500; }
 .form-text { color: var(--muted); }
+
+/* Accesibilidad ------------------------------------------------------------ */
+
+.skip-link {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    z-index: 2000;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.skip-link:focus { top: 12px; }
+
+/* Cabeceras de tabla ordenables: botón real, usable con teclado */
+
+.th-orden {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.th-orden:hover { color: var(--text); }
+
+th[aria-sort] .th-orden { color: var(--text); }
 
 /* Tablas ------------------------------------------------------------------- */
 

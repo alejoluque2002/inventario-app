@@ -19,10 +19,17 @@ function mostrarSeccion(nombre) {
     document.getElementById('tituloSeccion').textContent = titulos[nombre];
 
     document.querySelectorAll('.nav-item').forEach(n => {
-        if (n.dataset.seccion === nombre) {
-            n.classList.add('active');
+        const activo = n.dataset.seccion === nombre;
+        n.classList.toggle('active', activo);
+        if (activo) {
+            n.setAttribute('aria-current', 'page');
+        } else {
+            n.removeAttribute('aria-current');
         }
     });
+
+    // Lleva el foco al título para que lectores de pantalla y teclado sepan dónde están
+    document.getElementById('tituloSeccion').focus({ preventScroll: true });
 
     // La cámara no debe seguir encendida al salir de la sección
     if (nombre !== 'scanner') detenerScanner();
