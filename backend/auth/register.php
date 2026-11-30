@@ -78,8 +78,8 @@ if ($stmt->fetch()) {
 $hash = password_hash($data['password'], PASSWORD_DEFAULT);
 
 $stmt = $db->prepare("
-    INSERT INTO usuarios (nombre, email, password, rol)
-    VALUES (:nombre, :email, :password, :rol)
+    INSERT INTO usuarios (nombre, email, password, rol, debe_cambiar_password)
+    VALUES (:nombre, :email, :password, :rol, 1)
 ");
 
 try {

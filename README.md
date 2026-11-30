@@ -52,7 +52,7 @@ Aplicación web de gestión de inventario desarrollada con PHP, MySQL y JavaScri
 - Gestión de API keys desde la app (solo administrador): crear, revocar, reactivar y eliminar, con permisos por niveles, caducidad opcional, límite de peticiones por minuto y fecha de último uso
 - Registro de actividad — logs de creación, edición y eliminación con usuario y fecha
 - Historial de movimientos de stock — cada alta, entrada, salida y baja con usuario, origen (web, scanner o API) y valores antes y después (solo administrador)
-- Gestión de usuarios desde la aplicación (solo administrador): alta, edición de nombre, email y rol, y restablecimiento de contraseña con una temporal que se muestra una sola vez
+- Gestión de usuarios desde la aplicación (solo administrador): alta, edición de nombre, email y rol, y restablecimiento de contraseña con una temporal que se muestra una sola vez, que el usuario debe cambiar en su primer acceso
 - Cambio de contraseña
 - Exportación a Excel y PDF
 - Tema claro y oscuro (oscuro por defecto)
@@ -107,7 +107,7 @@ Abre phpMyAdmin e importa el script (crea la base de datos `inventario_db` y las
 database/schema.sql
 ```
 
-> ¿Ya tenías una instalación anterior? No ejecutes `schema.sql`: haz una copia de seguridad y aplica en orden las migraciones de `database/migrations/` (`001_endurecer_esquema.sql`, `002_movimientos_stock.sql`, `003_api_keys_hash.sql`, `004_api_keys_mejoras.sql`).
+> ¿Ya tenías una instalación anterior? No ejecutes `schema.sql`: haz una copia de seguridad y aplica en orden las migraciones de `database/migrations/` (`001_endurecer_esquema.sql`, `002_movimientos_stock.sql`, `003_api_keys_hash.sql`, `004_api_keys_mejoras.sql`, `005_cambio_password_obligatorio.sql`).
 
 **4. Configurar el entorno (`.env`)**
 

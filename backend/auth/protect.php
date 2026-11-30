@@ -17,6 +17,19 @@ if (!isset($_SESSION['usuario_id'])) {
     exit;
 }
 
+// Con una contraseña temporal pendiente de cambiar, solo se permite cambiarla
+// (change_password.php), consultar la sesión (check_auth.php) o cerrarla (logout.php)
+if (!empty($_SESSION['debe_cambiar_password'])) {
+
+    responderJson(403, [
+        "success" => false,
+        "message" => "Debes cambiar tu contraseña antes de continuar",
+        "cambio_password_obligatorio" => true
+    ]);
+
+    exit;
+}
+
 // Protección CSRF en peticiones que modifican datos
 exigirPeticionAjax();
 

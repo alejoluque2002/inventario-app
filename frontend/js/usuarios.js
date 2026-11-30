@@ -84,8 +84,8 @@ document.getElementById("usuarioForm").addEventListener("submit", async (e) => {
             Swal.fire({
                 icon: "success",
                 title: "Usuario registrado",
-                showConfirmButton: false,
-                timer: 1500
+                text: "Tendrá que cambiar la contraseña al iniciar sesión por primera vez.",
+                confirmButtonText: "Entendido"
             });
 
         } else {
@@ -272,6 +272,7 @@ async function restablecerPassword(id) {
             title: "Contraseña restablecida",
             html: `
                 <p>Entrégasela a <b>${esc(u.nombre)}</b>. <b>No se volverá a mostrar.</b></p>
+                <p class="small text-muted">Tendrá que cambiarla al iniciar sesión.</p>
                 <code style="font-size:1.2rem;user-select:all">${esc(resultado.password_temporal)}</code>
                 <div class="mt-3">
                     <button type="button" id="copiarPassTemporal" class="btn btn-outline-secondary btn-sm">Copiar</button>

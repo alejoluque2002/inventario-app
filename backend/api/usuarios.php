@@ -166,7 +166,7 @@ switch ($metodo) {
 
         $temporal = generarPasswordTemporal();
 
-        $stmt = $db->prepare("UPDATE usuarios SET password = :password WHERE id = :id");
+        $stmt = $db->prepare("UPDATE usuarios SET password = :password, debe_cambiar_password = 1 WHERE id = :id");
         $stmt->execute([
             ':password' => password_hash($temporal, PASSWORD_DEFAULT),
             ':id'       => $id
