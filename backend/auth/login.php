@@ -64,6 +64,8 @@ if ($credencialesValidas) {
     $_SESSION['usuario_id']     = $usuario['id'];
     $_SESSION['usuario_nombre'] = $usuario['nombre'];
     $_SESSION['usuario_rol']    = $usuario['rol'];
+    $_SESSION['inicio_sesion']    = time();
+    $_SESSION['ultima_actividad'] = time();
 
     session_write_close();
 

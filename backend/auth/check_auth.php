@@ -25,6 +25,7 @@ if (isset($_SESSION['usuario_id'])) {
 
     session_write_close();
 
+    avisarSesionCaducada();
     http_response_code(401);
 
     echo json_encode([

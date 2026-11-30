@@ -104,3 +104,5 @@ mark.pendiente {
 @media (max-width: 768px) {
     .site-footer { padding: 16px; }
 }
+
+.login-card .aviso-demo { margin-bottom: 20px; }

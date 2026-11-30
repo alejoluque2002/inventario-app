@@ -25,7 +25,63 @@ function iniciarSesion()
         'samesite' => 'Lax',
     ]);
 
+    // El servidor no debe borrar la sesión antes de que la caduque esta app
+    ini_set('session.gc_maxlifetime', (string) (max(1, (int) env('SESION_DURACION_MAXIMA_HORAS', 12)) * 3600));
+
     session_start();
+
+    comprobarCaducidadSesion();
+}
+
+/**
+ * Caducidad de sesión: por inactividad y por duración máxima.
+ * Si la sesión ha caducado se vacía y se cambia su identificador.
+ */
+function comprobarCaducidadSesion()
+{
+    if (!isset($_SESSION['usuario_id'])) {
+        return;
+    }
+
+    $ahora      = time();
+    $inactividad = max(1, (int) env('SESION_INACTIVIDAD_MINUTOS', 30)) * 60;
+    $maxima      = max(1, (int) env('SESION_DURACION_MAXIMA_HORAS', 12)) * 3600;
+    $ultima      = $_SESSION['ultima_actividad'] ?? $ahora;
+    $inicio      = $_SESSION['inicio_sesion'] ?? $ahora;
+
+    if (($ahora - $ultima) > $inactividad || ($ahora - $inicio) > $maxima) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        sesionCaducada(true);
+        return;
+    }
+
+    $_SESSION['ultima_actividad'] = $ahora;
+    $_SESSION['inicio_sesion']    = $inicio;
+}
+
+/**
+ * Registra (o consulta) si en esta petición la sesión acaba de caducar.
+ */
+function sesionCaducada($establecer = null)
+{
+    static $caducada = false;
+
+    if ($establecer !== null) {
+        $caducada = (bool) $establecer;
+    }
+
+    return $caducada;
+}
+
+/**
+ * Cabecera que usa el frontend para mostrar "tu sesión ha caducado".
+ */
+function avisarSesionCaducada()
+{
+    if (sesionCaducada()) {
+        header('X-Sesion-Caducada: 1');
+    }
 }
 
 /**

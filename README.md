@@ -303,7 +303,7 @@ Para actualizar una librería: descarga la nueva versión, compara su hash sha38
 - Consultas preparadas (PDO) en todo el backend y validación de tipos, rangos y longitudes de los datos
 - Escapado de HTML en el frontend (XSS) y en los emails de alerta
 - Contraseñas con `password_hash()` (bcrypt), longitud 8-72 y verificación en tiempo constante frente a usuarios inexistentes
-- Sesiones: cookie `HttpOnly` + `SameSite=Lax` (+ `Secure` bajo HTTPS), `session_regenerate_id()` al iniciar sesión y al cambiar la contraseña, y logout que destruye la cookie
+- Sesiones: cookie `HttpOnly` + `SameSite=Lax` (+ `Secure` bajo HTTPS), `session_regenerate_id()` al iniciar sesión y al cambiar la contraseña, logout que destruye la cookie, y caducidad de sesión por inactividad (30 min) y por duración máxima (12 h), configurables en .env
 - Protección CSRF: las peticiones que modifican datos exigen la cabecera `X-Requested-With` (además de `SameSite`)
 - Límite de intentos de login: 5 fallos por email+IP => bloqueo de 15 minutos
 - Control de acceso por rol en el backend (no solo en la interfaz)
