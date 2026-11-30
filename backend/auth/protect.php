@@ -6,8 +6,12 @@ iniciarSesion();
 
 if (!isset($_SESSION['usuario_id'])) {
 
+    avisarSesionCaducada();
+
     responderJson(401, [
-        "message" => "No autorizado"
+        "message" => sesionCaducada()
+            ? "Tu sesión ha caducado. Inicia sesión de nuevo."
+            : "No autorizado"
     ]);
 
     exit;

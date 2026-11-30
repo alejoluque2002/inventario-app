@@ -1,3 +1,15 @@
+// Aviso al volver desde una sesión caducada
+try {
+    const aviso = sessionStorage.getItem("avisoLogin");
+
+    if (aviso) {
+        sessionStorage.removeItem("avisoLogin");
+        const caja = document.getElementById("avisoSesion");
+        caja.textContent = aviso;
+        caja.hidden = false;
+    }
+} catch (e) { /* sin almacenamiento: no hay aviso */ }
+
 const formulario = document.getElementById("loginForm");
 const botonLogin = formulario.querySelector("button[type='submit']");
 
