@@ -271,6 +271,7 @@ inventario-app/
 │   ├── schema.sql
 │   ├── crear_admin.php
 │   └── migrations/
+├── scripts/
 ├── .env.example
 └── .htaccess
 ```
@@ -296,6 +297,31 @@ Para actualizar una librería: descarga la nueva versión, compara su hash sha38
 
 ---
 
+## Copias de seguridad
+
+El script `scripts/backup-db.ps1` vuelca la base de datos con `mysqldump`, la comprime (`.sql.gz`), la guarda **fuera del proyecto** (`%USERPROFILE%\Backups\inventario`) y borra las copias de más de 14 días. La contraseña no se pasa por la línea de comandos y cada ejecución queda anotada en `backup.log`.
+
+Programar una copia diaria (2:00 por defecto; si el equipo está apagado, se hace al encenderlo):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\programar-backup.ps1
+# otra hora:   ... -Hora 03:30
+# quitar tarea: ... -Quitar
+```
+
+Ejecutarla a mano: `powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1` (opciones `-Destino` y `-DiasRetencion`).
+
+- Usa las credenciales de `.env`. Opcionalmente puedes definir `BACKUP_DB_USER` y `BACKUP_DB_PASS` para usar un usuario solo de copias (`SELECT, SHOW VIEW, TRIGGER, LOCK TABLES`), ya que el usuario de la app no necesita esos permisos.
+- Las copias contienen datos de usuarios (hashes de contraseñas incluidos): no las subas al repositorio ni las compartas.
+- Una copia que nunca se ha restaurado no está probada: restáurala de vez en cuando en una base de datos de prueba.
+
+Restaurar (descomprime el `.gz` con 7-Zip y ejecuta, ajustando rutas y usuario):
+
+```powershell
+cmd /c "C:\xampp\mysql\bin\mysql.exe -u root -p inventario_prueba < C:\ruta\inventario_db_2026-01-01_020000.sql"
+```
+
+---
 ## Seguridad
 
 **Implementado**
