@@ -133,6 +133,8 @@ ALERT_EMAIL=quien_recibe_las_alertas@ejemplo.com
 - Si no existe `.env`, la app usa `root` sin contraseña (solo válido para desarrollo local).
 - `APP_URL` (p. ej. `http://inventario.local`, sin barra final) es la dirección pública de la app: se usa para construir el enlace del email de recuperación de contraseña, que además necesita `MAIL_USER`/`MAIL_PASS`.
 - Para el email genera una contraseña de aplicación en https://myaccount.google.com/apppasswords. Si `MAIL_USER`/`MAIL_PASS` están vacíos, las alertas por email se desactivan.
+- La cuenta que envía los correos debe permitir usuario y contraseña de aplicación por SMTP: Gmail sí (`MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`); Hotmail/Outlook.com no, porque Microsoft ha desactivado el acceso básico (`535 5.7.139 basic authentication is disabled`) y exige OAuth2. Quien recibe las alertas (`ALERT_EMAIL`) puede ser de cualquier proveedor.
+- Para comprobar el envío de correo (conexión, respuestas del servidor y correo de prueba): `C:\xampp\php\php.exe scripts\probar-correo.php`.
 - `.env` está en `.gitignore`. **Nunca lo subas al repositorio.**
 
 **5. Crear el primer administrador**
@@ -219,14 +221,22 @@ inventario-app/
 ├── frontend/
 │   ├── index.html
 │   ├── login.html
+│   ├── cambiar-password.html
+│   ├── olvide-password.html
+│   ├── restablecer-password.html
 │   ├── favicon.svg
+│   ├── legal/
 │   ├── vendor/
 │   ├── css/
-│   │   └── style.css
+│   │   ├── style.css
+│   │   └── legal.css
 │   └── js/
 │       ├── config.js
 │       ├── auth.js
 │       ├── login.js
+│       ├── cambiar-password.js
+│       ├── olvide-password.js
+│       ├── restablecer-password.js
 │       ├── logout.js
 │       ├── tema.js
 │       ├── ui.js
@@ -255,8 +265,11 @@ inventario-app/
 │   │   ├── session.php
 │   │   ├── rate_limit.php
 │   │   ├── rate_limit_api.php
+│   │   ├── rate_limit_recuperacion.php
 │   │   ├── api_auth.php
-│   │   └── change_password.php
+│   │   ├── change_password.php
+│   │   ├── forgot_password.php
+│   │   └── reset_password.php
 │   ├── config/
 │   │   ├── bootstrap.php
 │   │   └── database.php
@@ -274,6 +287,9 @@ inventario-app/
 │   ├── crear_admin.php
 │   └── migrations/
 ├── scripts/
+│   ├── backup-db.ps1
+│   ├── programar-backup.ps1
+│   └── probar-correo.php
 ├── .env.example
 └── .htaccess
 ```
