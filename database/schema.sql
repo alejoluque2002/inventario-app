@@ -64,6 +64,23 @@ CREATE TABLE IF NOT EXISTS logs (
 );
 
 -- ============================================
+-- Tabla: password_resets
+-- Enlaces de recuperación de contraseña (un solo uso, caducan a los 30 min).
+-- Solo se guarda el hash SHA-256 del token.
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expira_en  DATETIME NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_password_resets_usuario (usuario_id),
+    CONSTRAINT fk_password_resets_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+-- ============================================
 -- Tabla: api_keys
 -- Las claves se crean desde la app (sección API Keys, solo admin).
 -- Solo se guarda el hash SHA-256 y un prefijo para identificarlas;

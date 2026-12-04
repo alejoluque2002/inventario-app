@@ -54,6 +54,7 @@ Aplicación web de gestión de inventario desarrollada con PHP, MySQL y JavaScri
 - Historial de movimientos de stock — cada alta, entrada, salida y baja con usuario, origen (web, scanner o API) y valores antes y después (solo administrador)
 - Gestión de usuarios desde la aplicación (solo administrador): alta, edición de nombre, email y rol, y restablecimiento de contraseña con una temporal que se muestra una sola vez, que el usuario debe cambiar en su primer acceso
 - Cambio de contraseña
+- Recuperación de contraseña por email: enlace de un solo uso que caduca a los 30 minutos (solo se guarda su hash); avisa si el email no existe y si el correo no se pudo enviar, con límite de solicitudes
 - Exportación a Excel y PDF
 - Tema claro y oscuro (oscuro por defecto)
 - Diseño responsive con barra de navegación superior
@@ -107,7 +108,7 @@ Abre phpMyAdmin e importa el script (crea la base de datos `inventario_db` y las
 database/schema.sql
 ```
 
-> ¿Ya tenías una instalación anterior? No ejecutes `schema.sql`: haz una copia de seguridad y aplica en orden las migraciones de `database/migrations/` (`001_endurecer_esquema.sql`, `002_movimientos_stock.sql`, `003_api_keys_hash.sql`, `004_api_keys_mejoras.sql`, `005_cambio_password_obligatorio.sql`).
+> ¿Ya tenías una instalación anterior? No ejecutes `schema.sql`: haz una copia de seguridad y aplica en orden las migraciones de `database/migrations/` (`001_endurecer_esquema.sql`, `002_movimientos_stock.sql`, `003_api_keys_hash.sql`, `004_api_keys_mejoras.sql`, `005_cambio_password_obligatorio.sql`, `006_recuperar_password.sql`).
 
 **4. Configurar el entorno (`.env`)**
 
@@ -130,6 +131,7 @@ ALERT_EMAIL=quien_recibe_las_alertas@ejemplo.com
   GRANT SELECT, INSERT, UPDATE, DELETE ON inventario_db.* TO 'inventario_user'@'localhost';
   ```
 - Si no existe `.env`, la app usa `root` sin contraseña (solo válido para desarrollo local).
+- `APP_URL` (p. ej. `http://inventario.local`, sin barra final) es la dirección pública de la app: se usa para construir el enlace del email de recuperación de contraseña, que además necesita `MAIL_USER`/`MAIL_PASS`.
 - Para el email genera una contraseña de aplicación en https://myaccount.google.com/apppasswords. Si `MAIL_USER`/`MAIL_PASS` están vacíos, las alertas por email se desactivan.
 - `.env` está en `.gitignore`. **Nunca lo subas al repositorio.**
 
@@ -332,6 +334,7 @@ cmd /c "C:\xampp\mysql\bin\mysql.exe -u root -p inventario_prueba < C:\ruta\inve
 - Sesiones: cookie `HttpOnly` + `SameSite=Lax` (+ `Secure` bajo HTTPS), `session_regenerate_id()` al iniciar sesión y al cambiar la contraseña, logout que destruye la cookie, y caducidad de sesión por inactividad (30 min) y por duración máxima (12 h), configurables en .env
 - Protección CSRF: las peticiones que modifican datos exigen la cabecera `X-Requested-With` (además de `SameSite`)
 - Límite de intentos de login: 5 fallos por email+IP => bloqueo de 15 minutos
+- Recuperación de contraseña: token aleatorio de 256 bits enviado solo por email, guardado como hash SHA-256, de un solo uso y con caducidad de 30 minutos; viaja en el fragmento de la URL (no llega al servidor ni al Referer); límite por IP y por email (también frena que se averigüe qué emails existen); aviso por email cuando la contraseña cambia
 - Control de acceso por rol en el backend (no solo en la interfaz)
 - Credenciales (BD y SMTP) fuera del código, en `.env` (ignorado por git)
 - Errores internos registrados en el log del servidor; el cliente solo recibe un mensaje genérico
