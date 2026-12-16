@@ -15,12 +15,17 @@ class Database
         $user   = env('DB_USER', 'root');
         $pass   = env('DB_PASS', '');
 
+        // DB_DSN solo se define en los tests (SQLite); en uso normal no existe.
+        $dsn = (string) env('DB_DSN', '');
+
         try {
-            $conn = new PDO(
-                "mysql:host={$host};dbname={$nombre};charset=utf8mb4",
-                $user,
-                $pass
-            );
+            $conn = $dsn !== ''
+                ? new PDO($dsn)
+                : new PDO(
+                    "mysql:host={$host};dbname={$nombre};charset=utf8mb4",
+                    $user,
+                    $pass
+                );
 
             $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 

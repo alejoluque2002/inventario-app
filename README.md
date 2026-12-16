@@ -286,10 +286,16 @@ inventario-app/
 │   ├── schema.sql
 │   ├── crear_admin.php
 │   └── migrations/
+├── tests/
+│   ├── Api/
+│   ├── Support/
+│   └── schema_sqlite.sql
 ├── scripts/
 │   ├── backup-db.ps1
 │   ├── programar-backup.ps1
 │   └── probar-correo.php
+├── composer.json
+├── phpunit.xml.dist
 ├── .env.example
 └── .htaccess
 ```
@@ -340,6 +346,22 @@ cmd /c "C:\xampp\mysql\bin\mysql.exe -u root -p inventario_prueba < C:\ruta\inve
 ```
 
 ---
+## Pruebas automáticas
+
+Hay tests de PHPUnit (`tests/`) que arrancan la aplicación real con el servidor integrado de PHP y la prueban por HTTP: login (credenciales, bloqueo por intentos, CSRF), control de acceso por rol, cambio de contraseña obligatorio y recuperación de contraseña por email (token de un solo uso, caducidad, límites de solicitudes).
+
+```powershell
+composer install
+composer test
+```
+
+- Usan una base de datos SQLite temporal y un `.env` propio: **nunca tocan `inventario_db` ni tus credenciales**. Los correos se guardan en un fichero en lugar de enviarse.
+- Requieren PHP 8.2 o superior con las extensiones `curl`, `pdo_sqlite`, `mbstring`, `dom` y `xml` (en XAMPP vienen activadas).
+- Para ello el backend admite tres variables que solo se definen en los tests: `INVENTARIO_ENV_FILE` (otro `.env`), `DB_DSN` (otra base de datos) y `MAIL_ARCHIVO_PRUEBAS` (buzón en fichero). En uso normal no existen.
+- GitHub Actions ejecuta los tests en cada pull request y en cada push a `main`.
+
+---
+
 ## Seguridad
 
 **Implementado**

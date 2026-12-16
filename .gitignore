@@ -12,6 +12,8 @@ Thumbs.db
 
 # Dependencias y logs
 /vendor/
+.phpunit.cache/
+.phpunit.result.cache
 node_modules/
 *.log
 

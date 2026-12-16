@@ -20,7 +20,10 @@ if (!function_exists('env')) {
 
         if (!$cargado) {
             $cargado = true;
-            $ruta = dirname(__DIR__, 2) . '/.env';
+            // INVENTARIO_ENV_FILE (variable de entorno real del proceso, nunca del navegador)
+            // permite a los tests usar un .env propio sin tocar el de desarrollo.
+            $alternativo = getenv('INVENTARIO_ENV_FILE');
+            $ruta = $alternativo ? $alternativo : dirname(__DIR__, 2) . '/.env';
 
             if (is_readable($ruta)) {
                 $lineas = file($ruta, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);

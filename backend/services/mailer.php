@@ -15,6 +15,18 @@ require_once __DIR__ . '/../libs/PHPMailer/src/Exception.php';
  */
 function enviarEmail($destinatario, $asunto, $cuerpo)
 {
+    // Solo en tests: en lugar de enviar, el correo se guarda en un fichero.
+    $buzonPruebas = (string) env('MAIL_ARCHIVO_PRUEBAS', '');
+
+    if ($buzonPruebas !== '') {
+        $registro = json_encode(
+            ['para' => $destinatario, 'asunto' => $asunto, 'cuerpo' => $cuerpo],
+            JSON_UNESCAPED_UNICODE
+        );
+
+        return file_put_contents($buzonPruebas, $registro . "\n", FILE_APPEND | LOCK_EX) !== false;
+    }
+
     $usuario = (string) env('MAIL_USER', '');
     $clave   = (string) env('MAIL_PASS', '');
 
