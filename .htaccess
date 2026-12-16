@@ -12,7 +12,16 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^(.*/)?\.git/ - [F,L]
+    # Ni las dependencias de desarrollo ni los tests
+    RewriteRule ^(vendor|tests)(/|$) - [F,L]
 </IfModule>
+
+# Ficheros de Composer y de configuración de tests
+<FilesMatch "^(composer\.(json|lock)|phpunit\.xml\.dist)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
 
 # Cabeceras de seguridad (si mod_headers está activo)
 <IfModule mod_headers.c>
