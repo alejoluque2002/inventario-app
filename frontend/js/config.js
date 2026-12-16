@@ -1,6 +1,8 @@
 // Configuración compartida del frontend (se carga antes que el resto de scripts)
 
-const BASE_URL = "http://inventario.local";
+// Mismo origen que la página (http o https, y el dominio que se esté usando).
+// El backend siempre está en el mismo servidor que el frontend.
+const BASE_URL = window.location.origin;
 
 /**
  * fetch con las opciones comunes de la app:
