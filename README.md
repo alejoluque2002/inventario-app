@@ -177,6 +177,43 @@ Añade en `C:\Windows\System32\drivers\etc\hosts`:
 http://inventario.local/frontend/login.html
 ```
 
+**8. Activar HTTPS en local (recomendado)**
+
+El lector de código de barras necesita HTTPS (la cámara solo se permite en `localhost` o bajo HTTPS), así que con `inventario.local` hay que activarlo. Con `mkcert` se crea un certificado de confianza solo para tu equipo:
+
+```powershell
+winget install FiloSottile.mkcert
+# cierra y abre PowerShell para que reconozca el comando
+mkcert -install
+New-Item -ItemType Directory C:\xampp\apache\conf\ssl.local
+cd C:\xampp\apache\conf\ssl.local
+mkcert -cert-file inventario.local.pem -key-file inventario.local-key.pem inventario.local localhost 127.0.0.1 ::1
+```
+
+Añade **al final** de `C:\xampp\apache\conf\extra\httpd-ssl.conf`, después del último `</VirtualHost>` (así `https://localhost` sigue sirviendo el panel de XAMPP):
+
+```apache
+<VirtualHost *:443>
+    ServerName inventario.local
+    DocumentRoot "C:/xampp/htdocs/inventario-app"
+    SSLEngine on
+    SSLCertificateFile "C:/xampp/apache/conf/ssl.local/inventario.local.pem"
+    SSLCertificateKeyFile "C:/xampp/apache/conf/ssl.local/inventario.local-key.pem"
+    <Directory "C:/xampp/htdocs/inventario-app">
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+Comprueba la configuración (`C:\xampp\apache\bin\httpd.exe -t` debe decir `Syntax OK`), reinicia Apache y abre `https://inventario.local/frontend/login.html`.
+
+- Para forzar HTTPS, sustituye el virtual host del puerto 80 de `inventario.local` por una redirección: `Redirect 307 / https://inventario.local/` (307 conserva el método de la petición; al desplegar se cambia a 308). Esto se hace en la configuración de Apache y no en el `.htaccess`, para que el proyecto siga funcionando en instalaciones sin HTTPS.
+- Cambia `APP_URL` del `.env` a `https://inventario.local` para que el enlace del correo de recuperación use HTTPS.
+- El certificado y su clave quedan en la carpeta de Apache: **no los subas al repositorio**. La clave de la autoridad de `mkcert` (`mkcert -CAROOT`) es privada y no se comparte.
+- Bajo HTTPS la aplicación envía la cabecera HSTS (`Strict-Transport-Security`) y activa la cookie de sesión `Secure`. En el `.htaccess` está con `max-age=300` (5 minutos) para probar sin riesgo; en producción se sube a un año.
+
 ---
 
 ## API REST
@@ -383,11 +420,12 @@ composer test
 - Librerías del frontend alojadas en el propio proyecto (`frontend/vendor/`, versiones fijas y verificadas por hash): sin dependencias de CDN ni envío de datos a terceros
 - Content-Security-Policy estricta (`default-src 'self'`, sin dominios externos): sin scripts en línea (`onclick` sustituidos por `data-accion` y un manejador central); `style-src` permite estilos en línea por Chart.js y SweetAlert2
 - API keys con permisos por niveles, caducidad opcional, límite de peticiones por minuto (`429`) y registro del último uso
+- Cabecera HSTS (`Strict-Transport-Security`), enviada solo en conexiones HTTPS, y cookie de sesión `Secure` bajo HTTPS
 
 **Limitaciones conocidas / siguiente paso**
 
 - El límite de peticiones por API key usa ficheros temporales del servidor: vale para un solo servidor; con varios haría falta un almacén compartido
-- Se recomienda servir la aplicación bajo HTTPS en cualquier entorno que no sea local
+- HTTPS es obligatorio en cualquier entorno que no sea local (en local, ver el paso 8 de la instalación). Al desplegar: redirigir HTTP a HTTPS en el servidor, subir `max-age` de HSTS a un año y valorar `includeSubDomains` solo si todos los subdominios usan HTTPS
 
 
 ---
