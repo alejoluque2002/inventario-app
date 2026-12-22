@@ -131,7 +131,7 @@ switch ($method) {
             break;
         }
 
-        $nuevoId = (int) $db->lastInsertId();
+        $nuevoId = $producto->ultimoId();
 
         registrarActividad($log, 'CREAR', "Producto creado: " . trim($data['nombre']));
 

@@ -1,7 +1,10 @@
 const API_URL = `${BASE_URL}/backend/api/productos.php`;
+const CATEGORIAS_URL = `${BASE_URL}/backend/api/categorias.php`;
+const NUEVA_CATEGORIA = "__nueva__";
 
 let productoEditando = null;
 let productosCache = [];
+let categoriasCache = [];
 let campoOrden = null;
 let ordenAscendente = true;
 let grafica = null;
@@ -218,6 +221,8 @@ async function cargarProductos() {
 
         const productos = await response.json();
 
+        await cargarCategorias();
+
         document.getElementById("totalProductos").textContent = productos.length;
 
         const stockTotal = productos.reduce(
@@ -267,7 +272,7 @@ formulario.addEventListener("submit", async (e) => {
         stock: parseInt(document.getElementById("stock").value),
         stock_minimo: parseInt(document.getElementById("stockMinimo").value),
         codigo_barras: document.getElementById("codigoBarras").value || null,
-        categoria: document.getElementById("categoria").value
+        categoria: categoriaElegida()
     };
 
     const metodo = productoEditando ? "PUT" : "POST";
@@ -372,7 +377,7 @@ function editarProducto(id) {
     document.getElementById("precio").value = producto.precio;
     document.getElementById("stock").value = producto.stock;
     document.getElementById("stockMinimo").value = producto.stock_minimo;
-    document.getElementById("categoria").value = producto.categoria;
+    rellenarCategorias(producto.categoria);
     document.getElementById("codigoBarras").value = producto.codigo_barras || "";
 
     productoEditando = id;
@@ -471,6 +476,7 @@ function nuevoProducto() {
 
     productoEditando = null;
     formulario.reset();
+    rellenarCategorias();
 
     document.getElementById("modalTitulo").textContent = "Nuevo producto";
     document.querySelector("#productoForm button").textContent = "Guardar";
@@ -527,4 +533,153 @@ function filtrarCategoria(categoria, btn) {
     categoriaActiva = categoria;
     paginaActual = 1;
     aplicarVista();
+}
+
+// Categorías
+
+async function cargarCategorias() {
+
+    const response = await apiFetch(CATEGORIAS_URL);
+
+    if (!response.ok) throw new Error("Error " + response.status);
+
+    categoriasCache = await response.json();
+}
+
+// Desplegable del formulario de producto
+function rellenarCategorias(seleccionada = "") {
+
+    const select = document.getElementById("categoria");
+
+    select.replaceChildren(
+        new Option("Elige una categoría", ""),
+        ...categoriasCache.map(c => new Option(c.nombre, c.nombre)),
+        new Option("+ Nueva categoría…", NUEVA_CATEGORIA)
+    );
+    select.value = seleccionada;
+
+    mostrarCampoNuevaCategoria();
+}
+
+function mostrarCampoNuevaCategoria() {
+
+    const esNueva = document.getElementById("categoria").value === NUEVA_CATEGORIA;
+    const campo = document.getElementById("categoriaNueva");
+
+    campo.classList.toggle("d-none", !esNueva);
+    campo.required = esNueva;
+
+    if (!esNueva) campo.value = "";
+}
+
+document.getElementById("categoria").addEventListener("change", () => {
+
+    mostrarCampoNuevaCategoria();
+
+    const campo = document.getElementById("categoriaNueva");
+    if (campo.required) campo.focus();
+});
+
+function categoriaElegida() {
+
+    const valor = document.getElementById("categoria").value;
+
+    return valor === NUEVA_CATEGORIA
+        ? document.getElementById("categoriaNueva").value
+        : valor;
+}
+
+// Gestión (solo admin)
+
+function pintarCategorias() {
+
+    document.getElementById("categoriasLista").innerHTML = categoriasCache.map(c => `
+        <li class="list-group-item d-flex align-items-center gap-2 px-0">
+            <span class="me-auto">${esc(c.nombre)}
+                <span class="text-muted small">(${Number(c.productos)} ${Number(c.productos) === 1 ? "producto" : "productos"})</span>
+            </span>
+            <button class="btn btn-outline-secondary btn-sm"
+                data-accion="renombrarCategoria" data-id="${Number(c.id)}">Renombrar</button>
+            <button class="btn btn-outline-danger btn-sm"
+                data-accion="eliminarCategoria" data-id="${Number(c.id)}"
+                ${Number(c.productos) > 0 ? "disabled" : ""}>Eliminar</button>
+        </li>
+    `).join("");
+}
+
+async function gestionarCategorias() {
+
+    try {
+        await cargarCategorias();
+        pintarCategorias();
+
+        bootstrap.Modal
+            .getOrCreateInstance(document.getElementById("categoriasModal"))
+            .show();
+
+    } catch (err) {
+        console.error("Error al cargar categorías:", err);
+        Swal.fire({ icon: "error", title: "No se pudieron cargar las categorías" });
+    }
+}
+
+async function enviarCambioCategoria(id, opciones, mensaje) {
+
+    try {
+        const response = await apiFetch(`${CATEGORIAS_URL}?id=${id}`, opciones);
+        await leerRespuesta(response);
+
+        await cargarProductos();
+        pintarCategorias();
+
+        Swal.fire({ icon: "success", title: mensaje, showConfirmButton: false, timer: 1500 });
+
+    } catch (err) {
+        console.error("Error al modificar la categoría:", err);
+        Swal.fire({
+            icon: "error",
+            title: "No se pudo completar",
+            text: err.mensajeServidor || "Inténtalo de nuevo."
+        });
+    }
+}
+
+async function renombrarCategoria(id) {
+
+    const categoria = categoriasCache.find(c => Number(c.id) === id);
+    if (!categoria) return;
+
+    const respuesta = await Swal.fire({
+        title: "Renombrar categoría",
+        input: "text",
+        inputValue: categoria.nombre,
+        inputAttributes: { maxlength: 100 },
+        showCancelButton: true,
+        confirmButtonText: "Guardar",
+        cancelButtonText: "Cancelar",
+        inputValidator: (valor) => valor.trim() === "" ? "Escribe un nombre" : undefined
+    });
+
+    if (!respuesta.isConfirmed) return;
+
+    await enviarCambioCategoria(id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre: respuesta.value })
+    }, "Categoría renombrada");
+}
+
+async function eliminarCategoria(id) {
+
+    const confirmacion = await Swal.fire({
+        title: "¿Eliminar categoría?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Sí, eliminar",
+        cancelButtonText: "Cancelar"
+    });
+
+    if (!confirmacion.isConfirmed) return;
+
+    await enviarCambioCategoria(id, { method: "DELETE" }, "Categoría eliminada");
 }

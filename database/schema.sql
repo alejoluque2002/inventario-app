@@ -14,6 +14,7 @@ CREATE DATABASE IF NOT EXISTS inventario_db
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
+SET NAMES utf8mb4;
 USE inventario_db;
 
 -- ============================================
@@ -31,6 +32,17 @@ CREATE TABLE IF NOT EXISTS usuarios (
 );
 
 -- ============================================
+-- Tabla: categorias
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS categorias (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    nombre     VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_categorias_nombre (nombre)
+) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+-- ============================================
 -- Tabla: productos
 -- ============================================
 
@@ -42,10 +54,11 @@ CREATE TABLE IF NOT EXISTS productos (
     stock         INT NOT NULL DEFAULT 0,
     stock_minimo  INT NOT NULL DEFAULT 5,
     codigo_barras VARCHAR(50) NULL,
-    categoria     VARCHAR(100) NOT NULL,
+    categoria_id  INT NOT NULL,
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_productos_codigo_barras (codigo_barras),
-    KEY idx_productos_categoria (categoria)
+    CONSTRAINT fk_productos_categoria
+        FOREIGN KEY (categoria_id) REFERENCES categorias(id)
 );
 
 -- ============================================
@@ -126,9 +139,15 @@ CREATE TABLE IF NOT EXISTS movimientos_stock (
 -- Productos de ejemplo
 -- ============================================
 
-INSERT INTO productos (nombre, descripcion, precio, stock, stock_minimo, categoria) VALUES
-('Teclado mecánico',   'Teclado con switches Cherry MX Red',            89.99, 15, 5, 'Periféricos'),
-('Ratón inalámbrico',  'Ratón ergonómico con batería de larga duración', 34.50, 30, 5, 'Periféricos'),
-('Monitor 24"',        'Monitor Full HD IPS 75Hz',                      179.00,  8, 3, 'Monitores'),
-('Cable HDMI 2m',      'Cable HDMI 2.0 4K compatible',                    7.99, 50, 10, 'Cables'),
-('Hub USB-C',          'Hub 7 en 1 con HDMI y USB 3.0',                  24.99,  4, 5, 'Accesorios');
+INSERT IGNORE INTO categorias (id, nombre) VALUES
+(1, 'Periféricos'),
+(2, 'Monitores'),
+(3, 'Cables'),
+(4, 'Accesorios');
+
+INSERT INTO productos (nombre, descripcion, precio, stock, stock_minimo, categoria_id) VALUES
+('Teclado mecánico',   'Teclado con switches Cherry MX Red',            89.99, 15, 5, 1),
+('Ratón inalámbrico',  'Ratón ergonómico con batería de larga duración', 34.50, 30, 5, 1),
+('Monitor 24"',        'Monitor Full HD IPS 75Hz',                      179.00,  8, 3, 2),
+('Cable HDMI 2m',      'Cable HDMI 2.0 4K compatible',                    7.99, 50, 10, 3),
+('Hub USB-C',          'Hub 7 en 1 con HDMI y USB 3.0',                  24.99,  4, 5, 4);

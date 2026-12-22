@@ -128,6 +128,7 @@ final class ServidorApp
     public function reiniciar(): void
     {
         $pdo = $this->pdo();
+        $pdo->exec('DELETE FROM movimientos_stock; DELETE FROM productos; DELETE FROM categorias;');
         $pdo->exec('DELETE FROM password_resets; DELETE FROM logs; DELETE FROM usuarios;');
         $pdo->exec("DELETE FROM sqlite_sequence");
 

@@ -20,6 +20,17 @@ final class Cliente
         return $this->enviar('POST', $ruta, $cuerpo, $ajax);
     }
 
+    /** @param array<string,mixed> $datos */
+    public function put(string $ruta, array $datos = [], bool $ajax = true): Respuesta
+    {
+        return $this->enviar('PUT', $ruta, json_encode($datos), $ajax);
+    }
+
+    public function delete(string $ruta, bool $ajax = true): Respuesta
+    {
+        return $this->enviar('DELETE', $ruta, null, $ajax);
+    }
+
     public function get(string $ruta, bool $ajax = true): Respuesta
     {
         return $this->enviar('GET', $ruta, null, $ajax);

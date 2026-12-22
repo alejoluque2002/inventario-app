@@ -14,6 +14,9 @@ document.addEventListener("click", (e) => {
         case "abrirModalPassword":  abrirModalPassword(); break;
         case "filtrarTodas":        filtrarCategoria("todas", el); break;
         case "nuevoProducto":       nuevoProducto(); break;
+        case "gestionarCategorias": gestionarCategorias(); break;
+        case "renombrarCategoria":  renombrarCategoria(Number(el.dataset.id)); break;
+        case "eliminarCategoria":   eliminarCategoria(Number(el.dataset.id)); break;
         case "ordenarPor":          ordenarPor(arg); break;
         case "editarProducto":      editarProducto(id); break;
         case "eliminarProducto":    eliminarProducto(id); break;
