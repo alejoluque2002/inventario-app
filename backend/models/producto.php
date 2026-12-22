@@ -1,9 +1,18 @@
 <?php
 
+require_once __DIR__ . '/categoria.php';
+
 class Producto
 {
     private $conn;
     private $table = "productos";
+    private $ultimoId = 0;
+
+    /** La API sigue exponiendo el nombre de la categoría en el campo "categoria" */
+    private $consulta = "SELECT p.id, p.nombre, p.descripcion, p.precio, p.stock, p.stock_minimo,
+                                p.codigo_barras, c.nombre AS categoria, p.categoria_id, p.created_at
+                         FROM productos p
+                         JOIN categorias c ON c.id = p.categoria_id";
 
     public function __construct($db)
     {
@@ -12,7 +21,7 @@ class Producto
 
     public function obtenerTodos()
     {
-        $query = "SELECT * FROM {$this->table} ORDER BY id DESC";
+        $query = "{$this->consulta} ORDER BY p.id DESC";
 
         $stmt = $this->conn->prepare($query);
         $stmt->execute();
@@ -23,7 +32,7 @@ class Producto
     /** Devuelve el producto como array asociativo o false si no existe */
     public function obtenerPorId($id)
     {
-        $stmt = $this->conn->prepare("SELECT * FROM {$this->table} WHERE id = :id");
+        $stmt = $this->conn->prepare("{$this->consulta} WHERE p.id = :id");
         $stmt->execute([':id' => $id]);
 
         return $stmt->fetch(PDO::FETCH_ASSOC);
@@ -94,7 +103,7 @@ class Producto
             ':stock_minimo'  => (int) $datos['stock_minimo'],
             // Cadena vacía => NULL, para que el índice UNIQUE solo afecte a códigos reales
             ':codigo_barras' => $codigo === '' ? null : $codigo,
-            ':categoria'     => trim($datos['categoria'])
+            ':categoria_id'  => (new Categoria($this->conn))->obtenerOCrear($datos['categoria'])
         ];
     }
 
@@ -105,13 +114,24 @@ class Producto
         }
 
         $query = "INSERT INTO productos
-                  (nombre, descripcion, precio, stock, stock_minimo, codigo_barras, categoria)
+                  (nombre, descripcion, precio, stock, stock_minimo, codigo_barras, categoria_id)
                   VALUES
-                  (:nombre, :descripcion, :precio, :stock, :stock_minimo, :codigo_barras, :categoria)";
+                  (:nombre, :descripcion, :precio, :stock, :stock_minimo, :codigo_barras, :categoria_id)";
 
-        $stmt = $this->conn->prepare($query);
+        return $this->enTransaccion(function () use ($query, $datos) {
+            $ok = $this->conn->prepare($query)->execute($this->normalizar($datos));
 
-        return $stmt->execute($this->normalizar($datos));
+            // Se lee antes del COMMIT: en MySQL, después devuelve 0
+            $this->ultimoId = (int) $this->conn->lastInsertId();
+
+            return $ok;
+        });
+    }
+
+    /** ID del último producto creado con crear() */
+    public function ultimoId()
+    {
+        return $this->ultimoId;
     }
 
     public function actualizar($id, $datos)
@@ -127,15 +147,31 @@ class Producto
                       stock = :stock,
                       stock_minimo = :stock_minimo,
                       codigo_barras = :codigo_barras,
-                      categoria = :categoria
+                      categoria_id = :categoria_id
                   WHERE id = :id";
 
-        $stmt = $this->conn->prepare($query);
+        return $this->enTransaccion(function () use ($query, $id, $datos) {
+            $parametros = $this->normalizar($datos);
+            $parametros[':id'] = $id;
 
-        $parametros = $this->normalizar($datos);
-        $parametros[':id'] = $id;
+            return $this->conn->prepare($query)->execute($parametros);
+        });
+    }
 
-        return $stmt->execute($parametros);
+    /** Si el guardado falla (p. ej. código de barras repetido) no queda una categoría huérfana */
+    private function enTransaccion(callable $operacion)
+    {
+        $this->conn->beginTransaction();
+
+        try {
+            $resultado = $operacion();
+            $this->conn->commit();
+
+            return $resultado;
+        } catch (Throwable $e) {
+            $this->conn->rollBack();
+            throw $e;
+        }
     }
 
     /** Fija el stock a un valor exacto (solo toca la columna stock) */

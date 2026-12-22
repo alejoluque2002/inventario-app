@@ -11,18 +11,20 @@ function escaparHtml($texto)
 function verificarStockYAlertar($db, $adminEmail)
 {
     $stmt = $db->prepare("
-        SELECT nombre, stock, stock_minimo, categoria
-        FROM productos
-        WHERE stock <= stock_minimo AND stock > 0
-        ORDER BY stock ASC
+        SELECT p.nombre, p.stock, p.stock_minimo, c.nombre AS categoria
+        FROM productos p
+        JOIN categorias c ON c.id = p.categoria_id
+        WHERE p.stock <= p.stock_minimo AND p.stock > 0
+        ORDER BY p.stock ASC
     ");
     $stmt->execute();
     $productosAlerta = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $stmt2 = $db->prepare("
-        SELECT nombre, categoria
-        FROM productos
-        WHERE stock = 0
+        SELECT p.nombre, c.nombre AS categoria
+        FROM productos p
+        JOIN categorias c ON c.id = p.categoria_id
+        WHERE p.stock = 0
     ");
     $stmt2->execute();
     $productosAgotados = $stmt2->fetchAll(PDO::FETCH_ASSOC);

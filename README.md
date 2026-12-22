@@ -45,6 +45,7 @@ Aplicación web de gestión de inventario desarrollada con PHP, MySQL y JavaScri
 - Gráficas de productos y valor por categoría (Chart.js)
 - Buscador en tiempo real
 - Filtros por categoría dinámicos
+- Gestión de categorías (renombrar y eliminar las que no se usan, solo admin)
 - Ordenación por columnas
 - Paginación
 - Lector de código de barras integrado con ajuste de stock, disponible para admin y empleado (QuaggaJS — requiere HTTPS o localhost)
@@ -108,7 +109,7 @@ Abre phpMyAdmin e importa el script (crea la base de datos `inventario_db` y las
 database/schema.sql
 ```
 
-> ¿Ya tenías una instalación anterior? No ejecutes `schema.sql`: haz una copia de seguridad y aplica en orden las migraciones de `database/migrations/` (`001_endurecer_esquema.sql`, `002_movimientos_stock.sql`, `003_api_keys_hash.sql`, `004_api_keys_mejoras.sql`, `005_cambio_password_obligatorio.sql`, `006_recuperar_password.sql`).
+> ¿Ya tenías una instalación anterior? No ejecutes `schema.sql`: haz una copia de seguridad y aplica en orden las migraciones de `database/migrations/` (`001_endurecer_esquema.sql`, `002_movimientos_stock.sql`, `003_api_keys_hash.sql`, `004_api_keys_mejoras.sql`, `005_cambio_password_obligatorio.sql`, `006_recuperar_password.sql`, `007_categorias.sql`).
 
 **4. Configurar el entorno (`.env`)**
 
@@ -312,6 +313,7 @@ inventario-app/
 │   │   └── database.php
 │   ├── models/
 │   │   ├── producto.php
+│   │   ├── categoria.php
 │   │   ├── log.php
 │   │   └── movimiento.php
 │   ├── services/

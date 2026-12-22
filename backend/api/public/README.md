@@ -29,6 +29,8 @@ POST /productos.php — Crear un producto (escritura)
 PUT /productos.php?id=1 — Actualizar un producto (escritura)
 DELETE /productos.php?id=1 — Eliminar un producto (escritura)
 
+El campo `categoria` es el nombre de la categoría, tanto al leer como al escribir. Si al crear o actualizar un producto se envía un nombre que no existe, la categoría se crea.
+
 ## Códigos de respuesta
 
 | Código | Significado |

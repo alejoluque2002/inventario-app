@@ -122,7 +122,7 @@ switch ($method) {
             throw $e;
         }
 
-        $nuevoId = (int) $db->lastInsertId();
+        $nuevoId = $producto->ultimoId();
 
         if ($resultado) {
             registrarActividadApi($log, $keyData, 'CREAR', "Producto creado: " . trim($data['nombre']));
